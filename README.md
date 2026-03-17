@@ -5,8 +5,6 @@
 [![Python](https://img.shields.io/badge/Python-3-3776AB)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-Framework-092E20)](https://www.djangoproject.com/)
 
-111學年度第1學期 [MI133G]「系統分析與設計」 - 期末專案「台灣碳治郎」
-
 ## 團隊成員
 
 | 角色 | 成員 |
@@ -18,8 +16,8 @@
 
 | 類別 | 技術 |
 |------|------|
-| **前端** | HTML, CSS, JavaScript, Bootstrap |
-| **後端** | Python, Django |
+| **前端** | HTML、CSS、JavaScript、Bootstrap |
+| **後端** | Python、Django |
 | **API** | Django REST Framework |
 
 ## 核心功能
