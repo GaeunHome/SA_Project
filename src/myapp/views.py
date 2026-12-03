@@ -175,7 +175,7 @@ def buy(request):
             member.objects.filter(account=account).update(GPOINT=total)
             transaction.objects.create(
                 PROID=pro.productID, MEMO=pro.productname+"兌換", PRONAME=pro.productname,
-                MEMID=account, CDATE=timezone.now().strftime("%Y-%m-%d% %H:%M"), GPOINT=pro.productpoint*number, 
+                MEMID=account, CDATE=timezone.now().strftime("%Y-%m-%d %H:%M"), GPOINT=pro.productpoint*number, 
                 AMOUNT=0, TIME=number, BALANCE=total, APPID=10, state="可使用")
             messages.success(request, "兌換成功！！")
             return HttpResponseRedirect('/productlist/')

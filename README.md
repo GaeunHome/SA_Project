@@ -43,19 +43,22 @@
 
 ```
 SA_Project/
-├── manage.py               # Django 管理指令
-├── demo/                   # Django 專案設定
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── myapp/                  # 主要 App
-│   ├── admin.py
-│   ├── apps.py
-│   ├── models.py
-│   ├── views.py
-│   └── migrations/
-├── templates/              # 模板
-├── static/                 # 靜態資源
+├── src/
+│   ├── manage.py           # Django 管理指令
+│   ├── demo/               # Django 專案設定
+│   │   ├── settings.py
+│   │   ├── urls.py
+│   │   └── wsgi.py
+│   ├── myapp/              # 主要 App
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── serializers.py  # REST API 序列化
+│   │   ├── views.py
+│   │   └── migrations/
+│   ├── templates/          # 模板
+│   └── static/             # 靜態資源
+├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
@@ -63,7 +66,12 @@ SA_Project/
 ## 快速開始
 
 ```bash
-pip install django djangorestframework
+pip install -r requirements.txt
+cd src
 python manage.py migrate
 python manage.py runserver
 ```
+
+- 登入頁（`/`）會向 SA_CC 客戶中心取得 LINE 登入網址；SA_CC 與本系統當時都透過 ngrok 對外，網址寫在 `src/myapp/views.py` 的 `SACCngrok`、`serverngrok` 與 `src/demo/settings.py` 的 `CSRF_TRUSTED_ORIGINS`。這些 ngrok 網址已失效，需自行架設 SA_CC 並更新網址後才能登入。
+- ngrok 執行檔不放在專案內，請至 [ngrok 官網](https://ngrok.com/download) 下載後執行 `ngrok http 8000`。
+- 商品、階級等資料需透過 Django Admin（`/admin/`，先執行 `python manage.py createsuperuser`）自行新增；圖片欄位填 `src/static/img/` 內的檔名。
