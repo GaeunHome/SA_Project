@@ -3,3 +3,11 @@ __pycache__/
 db.sqlite3
 .DS_Store
 *.env
+
+# ngrok 執行檔請自行下載，不放進版本控制
+ngrok
+ngrok.exe
+
+# Python 虛擬環境
+.venv/
+venv/
