@@ -71,8 +71,11 @@
 | `/passbook/` | 碳權存摺：點數收支紀錄 |
 | `/productlist/`、`/daily/`、`/travel/` | 兌換商城（全部、食、行），`/products/` 為商品詳情 |
 | `/buy/` | 兌換：檢查點數是否足夠，扣點並建立交易紀錄 |
-| `/qrcode/` | 兌換券：狀態依「可使用 → 使用中 → 正在使用中 → 結束」切換，使用中顯示倒數時間 |
+| `/qrcode/` | 兌換券：狀態依「可使用 → 使用中 → 正在使用中 → 結束」切換；「使用中」顯示「請掃描條碼」，「正在使用中」可按「查看時間」進入倒數頁面 |
+| `/change/`、`/doing/`、`/end/` | 切換兌換券狀態（POST）：`/change/` 可使用 → 使用中、`/doing/` 使用中 → 正在使用中、`/end/` 正在使用中 → 結束 |
+| `/check/` | 正在使用中的兌換券（POST）：顯示使用時間的倒數與條碼，按「完成掃描」結束 |
 | `/ranklist/` | 排行榜與階級說明 |
+| `/memberset/`、`/modify/` | 會員設定：修改暱稱（`/modify/` 接收表單 POST） |
 | `/question/`、`/service/` | 意見回報、客服 |
 | `/api/myapp/` | REST API（Django REST Framework `ModelViewSet`），接收 AI 智慧洗的交易資料 |
 
@@ -133,5 +136,8 @@ python manage.py runserver
 ```
 
 - 登入頁（`/`）會向 SA_CC 客戶中心取得 LINE 登入網址。SA_CC 與本系統透過 ngrok 對外，網址設定在 `src/myapp/views.py` 的 `SACCngrok`、`serverngrok` 與 `src/demo/settings.py` 的 `CSRF_TRUSTED_ORIGINS`，執行前請改成自己的網址。
+- SA_CC 的 API Token 從環境變數 `SA_CC_TOKEN` 讀取，執行前請先設定（例如 `export SA_CC_TOKEN=<你的 Token>`），沒有設定時登入頁、會員頁與排行榜會出錯。
 - ngrok 請至 [ngrok 官網](https://ngrok.com/download) 下載，再執行 `ngrok http 8000`。
 - 商品、階級等資料請由 Django Admin（`/admin/`，先執行 `python manage.py createsuperuser`）新增，圖片欄位填 `src/static/img/` 內的檔名。
+- 階級（`rankinfo`）的名稱必須剛好是「環保黃金鬥士」「環保白金鬥士」「環保鑽石鬥士」「環保大師」，會員頁與排行榜依這四個名稱查詢，缺少或名稱不同會出錯。
+- `src/demo/settings.py` 是開發用設定：`SECRET_KEY` 會先讀環境變數 `DJANGO_SECRET_KEY`，沒有設定才用內建的開發用值。部署到正式環境時要設定 `DJANGO_SECRET_KEY`，並把 `DEBUG` 改成 `False`、`ALLOWED_HOSTS` 改成實際的網域。
