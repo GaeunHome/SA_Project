@@ -3,21 +3,28 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.contrib import messages
 from django.utils import timezone
 from myapp.models import member, question, transaction, product, rankinfo, LOGIN, AIwash
-from django.core.exceptions import ObjectDoesNotExist
+from django.core.exceptions import ObjectDoesNotExist, ImproperlyConfigured
 from myapp.serializers import myappSerializer
 from rest_framework import viewsets
+import os
 import requests
 from django.utils import timezone
 from datetime import datetime, timedelta
 
 SACCngrok = 'https://10eb-1-34-54-152.jp.ngrok.io'
 serverngrok = 'https://4035-114-140-152-136.jp.ngrok.io' # ngrok網址
+# SA_CC 的 API Token 從環境變數讀取，不寫在原始碼裡
+def sacc_headers():
+    token = os.environ.get('SA_CC_TOKEN')
+    if not token:
+        raise ImproperlyConfigured('請設定環境變數 SA_CC_TOKEN（SA_CC 客戶中心的 API Token）')
+    return {'Authorization': 'Token ' + token, 'ngrok-skip-browser-warning': '7414'}
 # 登入介面
 def login_view(request):
     sum = ""
     rand = LOGIN.objects.create()
     url = SACCngrok+'/RESTapiApp/Line_1/?Rbackurl='+serverngrok+'/api2/?fk='+rand.FKcheck
-    req = requests.get(url, headers = {'Authorization': 'Token ***REMOVED***','ngrok-skip-browser-warning': '7414'})
+    req = requests.get(url, headers = sacc_headers())
     # print(req.json())
     req_read = req.json()
     # print(req_read["Rstate"])
@@ -33,7 +40,7 @@ def api2(request):
         for i in nomatter:
             sum = i.Rstate
     url = SACCngrok+'/RESTapiApp/Line_2/?Rstate='+sum
-    req = requests.get(url, headers = {'Authorization': 'Token ***REMOVED***','ngrok-skip-browser-warning': '7414'})
+    req = requests.get(url, headers = sacc_headers())
     req_read = req.json()
     # print(req_read)
     userUID = req_read["RuserID"]
@@ -59,7 +66,7 @@ def vip(request):
         for result in results:
             ac_code = result.AC_CODE
         url2 = SACCngrok+'/RESTapiApp/Access/?Raccess_code='+ac_code
-        req2 = requests.get(url2, headers = {'Authorization': 'Token ***REMOVED***','ngrok-skip-browser-warning': '7414'})  
+        req2 = requests.get(url2, headers = sacc_headers())  
         req_read2 = req2.json()
         print(type(req2.status_code))
         request.session.set_expiry(60*30)
@@ -163,7 +170,7 @@ def buy(request):
     if 'user' in request.session:
         account = request.session['user']
         if request.method == 'GET':
-            return render(request, 'Redemption.html')
+            return HttpResponseRedirect('/productlist/')
         elif request.method == 'POST':
             pro = product.objects.get(productID=request.POST.get('pro'))
             info = member.objects.get(account=account)
@@ -265,7 +272,7 @@ def ranklist(request):
         for result in results:
             ac_code = result.AC_CODE
         url2 = SACCngrok+'/RESTapiApp/Access/?Raccess_code='+ac_code
-        req2 = requests.get(url2, headers = {'Authorization': 'Token ***REMOVED***','ngrok-skip-browser-warning': '7414'})  
+        req2 = requests.get(url2, headers = sacc_headers())  
         req_read2 = req2.json()
         print(type(req2.status_code))
         request.session.set_expiry(60*30) # 存在30分鐘
@@ -350,7 +357,7 @@ def access(request, pic):
     for result in results:
         ac_code = result.AC_CODE
     url2 = SACCngrok+'/RESTapiApp/Access/?Raccess_code='+ac_code
-    req2 = requests.get(url2, headers = {'Authorization': 'Token ***REMOVED***','ngrok-skip-browser-warning': '7414'})  
+    req2 = requests.get(url2, headers = sacc_headers())  
     req_read2 = req2.json()
     print(type(req2.status_code))
     if (req2.status_code!=200):
@@ -364,7 +371,7 @@ def access(request, pic):
 def api3(request):
     rand = LOGIN.objects.create()
     url3 = SACCngrok+'/RESTapiApp/SMS_1/?Rphone='+request.POST.get('cellphone')
-    req3 = requests.get(url3, headers = {'Authorization': 'Token ***REMOVED***','ngrok-skip-browser-warning': '7414'})
+    req3 = requests.get(url3, headers = sacc_headers())
     print(req3.json())
     req3_read = req3.json()
     RSMSid = req3_read["RSMSid"]
